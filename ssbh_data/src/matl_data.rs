@@ -99,6 +99,7 @@ pub struct MatlEntryData {
     pub blend_states: Vec<BlendStateParam>,
     pub floats: Vec<FloatParam>,
     pub booleans: Vec<BooleanParam>,
+    #[cfg_attr(feature = "serde", serde(deserialize_with = "deserialize_vectors"))]
     pub vectors: Vec<Vector4Param>,
     pub rasterizer_states: Vec<RasterizerStateParam>,
     pub samplers: Vec<SamplerParam>,
@@ -154,16 +155,72 @@ pub struct SamplerData {
     pub mag_filter: MagFilter,
     /// The color when sampling texture coordinates outside the 0 to 1 range.
     /// This only applies to [WrapMode::ClampToBorder].
+    #[cfg_attr(
+        feature = "serde",
+        serde(deserialize_with = "deserialize_border_color")
+    )]
     pub border_color: Vec4,
     pub lod_bias: f32,
     /// The amount of anisotropic filtering to used.
     /// A value of [MaxAnisotropy::One] disables anisotropic filtering.
-    #[cfg_attr(feature = "serde", serde(deserialize_with = "parse_max_anisotropy"))]
+    #[cfg_attr(
+        feature = "serde",
+        serde(deserialize_with = "deserialize_max_anisotropy")
+    )]
     pub max_anisotropy: MaxAnisotropy,
 }
 
 #[cfg(feature = "serde")]
-fn parse_max_anisotropy<'de, D>(d: D) -> Result<MaxAnisotropy, D::Error>
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum SerdeBorderColor {
+    Vec4(Vec4),
+    // Use the type from 0.19.0 as a fallback.
+    Color4f(Color4f),
+}
+
+#[cfg(feature = "serde")]
+fn deserialize_border_color<'de, D>(d: D) -> Result<Vec4, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    match SerdeBorderColor::deserialize(d)? {
+        SerdeBorderColor::Vec4(v) => Ok(v),
+        SerdeBorderColor::Color4f(c) => Ok(vec4(c.r, c.g, c.b, c.a)),
+    }
+}
+
+#[cfg(feature = "serde")]
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum SerdeVec4 {
+    Vec4(Vec4),
+    // Use the type from 0.19.0 as a fallback.
+    Vector4(ssbh_lib::Vector4),
+}
+
+#[cfg(feature = "serde")]
+fn deserialize_vectors<'de, D>(d: D) -> Result<Vec<Vector4Param>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let values = <Vec<ParamData<SerdeVec4>>>::deserialize(d)?;
+    Ok(values
+        .into_iter()
+        .map(|v| {
+            Vector4Param::new(
+                v.param_id,
+                match v.data {
+                    SerdeVec4::Vec4(v) => v,
+                    SerdeVec4::Vector4(v) => v.to_array().into(),
+                },
+            )
+        })
+        .collect())
+}
+
+#[cfg(feature = "serde")]
+fn deserialize_max_anisotropy<'de, D>(d: D) -> Result<MaxAnisotropy, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
