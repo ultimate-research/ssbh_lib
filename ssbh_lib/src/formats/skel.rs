@@ -85,7 +85,7 @@ pub struct SkelEntryFlags {
 /// Viewpoint oriented billboards do take into account the object's position.
 /// This means a rectangular sprite positioned on the edges of the screen will appear
 /// slightly warped due to perspective projection.
-/// For example, [BillboardType::XYAxisViewPointAligned] will appear to point towards the
+/// For example, [BillboardType::XYAxisViewpointAligned] will appear to point towards the
 /// camera axes at the center of the screen in pause mode in Smash Ultimate.
 // https://www.flipcode.com/archives/Billboarding-Excerpt_From_iReal-Time_Renderingi_2E.shtml
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -97,16 +97,21 @@ pub struct SkelEntryFlags {
 pub enum BillboardType {
     /// Disable billboarding for this bone.
     Disabled = 0,
-    /// The bone rotates along the X-axis to face the camera.
-    XAxisViewPointAligned = 1, // effected by cam pos + rot
-    /// The bone rotates along the Y-axis to face the camera.
-    YAxisViewPointAligned = 2, // effected by cam pos + rot
+    /// The bone rotates along the X-axis to face the camera
+    /// and will still face the camera as it moves.
+    XAxisViewpointAligned = 1,
+    /// The bone rotates along the Y-axis to face the camera
+    /// and will still face the camera as it moves.
+    YAxisViewpointAligned = 2,
     /// Likely identical to [BillboardType::Disabled]
     Unk3 = 3,
-    /// The bone rotates along the X and Y axes to face the camera.
-    XYAxisViewPointAligned = 4, // effected by cam pos + rot
-    /// The bone rotates along the Y-axis to face the camera.
+    /// The bone rotates along the X and Y axes to face the camera
+    /// and will still face the camera as it moves.
+    XYAxisViewpointAligned = 4,
+    /// The bone rotates along the Y-axis to face the camera
+    /// without considering the camera's position.
     YAxisViewPlaneAligned = 6, // effected by cam rot
-    /// The bone rotates along the X and Y axes to face the camera.
+    /// The bone rotates along the X and Y axes to face the camera
+    /// without considering the camera's position.
     XYAxisViewPlaneAligned = 8, // effected by cam rot
 }

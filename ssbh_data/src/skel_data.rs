@@ -543,7 +543,7 @@ mod tests {
             parent_index: -1,
             flags: SkelEntryFlags {
                 unk1: 1,
-                billboard_type: BillboardType::XYAxisViewPointAligned,
+                billboard_type: BillboardType::XYAxisViewpointAligned,
             },
         };
 
@@ -557,7 +557,7 @@ mod tests {
                     [0.0, 0.0, 0.0, 1.0]
                 ]),
                 parent_index: None,
-                billboard_type: BillboardType::XYAxisViewPointAligned
+                billboard_type: BillboardType::XYAxisViewpointAligned
             },
             create_bone_data(&b, Matrix4x4::identity())
         );
